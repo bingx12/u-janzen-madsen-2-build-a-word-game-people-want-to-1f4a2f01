@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LETTERFORGE — Weld Words, Stoke the Chain</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="stage">
+  <!-- Title screen: the name, the twist, and the whole how-to-play on one screen. -->
+  <section id="screen-title" class="screen">
+    <div class="forge-glow" aria-hidden="true"></div>
+    <h1 class="game-title">LETTER<span>FORGE</span></h1>
+    <p class="tagline">Weld words into chains at the forge. Every shared letter is a weld — and every weld pays triple.</p>
+    <div class="howto">
+      <h2>HOW TO PLAY</h2>
+      <ol>
+        <li><b>Spell a word</b> from your rack — click tiles or type the letters, then press <b>Enter</b> to forge it. Words need 3+ letters and must be real forge words.</li>
+        <li><b>Weld it:</b> your new word must share a letter with the last word you forged. That shared letter scores <b>×3</b> and raises your combo.</li>
+        <li><b>Chain welds</b> in a row to multiply the score — ×1.5, ×2, ×2.5… A weld on <b>J, Q, X or Z</b> is a <b>MASTER WELD</b> worth +15.</li>
+        <li><b>No shared letter?</b> The word still scores, but the chain breaks and the combo resets.</li>
+        <li><b>Clear the round target</b> before the forge heat runs out. Five rounds — the target grows every round.</li>
+      </ol>
+      <p class="controls"><b>Controls:</b> mouse — click tiles &amp; buttons · keyboard — type letters, <b>Enter</b> forge, <b>Backspace</b> take a letter back, <b>Esc</b> clear (or pause when the word is empty), <b>?</b> how to play</p>
+    </div>
+    <button id="btn-start" class="big-btn">START FORGING</button>
+    <p class="best-line">Best total: <span id="best-score">0</span></p>
+  </section>
+
+  <!-- Play screen: the forge floor. -->
+  <section id="screen-play" class="screen" hidden>
+    <header class="topbar">
+      <div class="stat"><span class="label">ROUND</span><span id="hud-round" class="value">1 / 5</span></div>
+      <div class="stat"><span class="label">TARGET</span><span id="hud-target" class="value">40</span></div>
+      <div class="stat"><span class="label">SCORE</span><span id="hud-score" class="value">0</span></div>
+      <div class="stat"><span class="label">COMBO</span><span id="hud-combo" class="value">×1</span></div>
+      <div class="heat">
+        <span class="label">FORGE HEAT</span>
+        <div class="heat-bar"><div id="heat-fill"></div></div>
+        <span id="hud-time" class="value">75s</span>
+      </div>
+    </header>
+
+    <div class="chain-panel">
+      <h2>THE CHAIN <span id="chain-count"></span></h2>
+      <div id="chain" class="chain"></div>
+      <p id="chain-empty" class="chain-empty">No words forged yet — spell any word to start the chain.</p>
+    </div>
+
+    <div class="word-panel">
+      <div id="current-word" class="current-word" aria-live="polite"></div>
+      <p id="message" class="message" role="status"></p>
+    </div>
+
+    <div id="rack" class="rack" aria-label="Letter rack"></div>
+
+    <div class="actions">
+      <button id="btn-forge" class="action-btn primary">FORGE ⏎</button>
+      <button id="btn-clear" class="action-btn">CLEAR ⎋</button>
+      <button id="btn-howto" class="action-btn">HOW TO ?</button>
+      <button id="btn-pause" class="action-btn">PAUSE</button>
+    </div>
+  </section>
+
+  <!-- How-to overlay, reachable from play. -->
+  <section id="overlay-howto" class="overlay" hidden>
+    <div class="panel">
+      <h2>HOW TO PLAY</h2>
+      <ol>
+        <li><b>Spell a word</b> from your rack — click tiles or type the letters, then press <b>Enter</b> to forge it. Words need 3+ letters and must be real forge words.</li>
+        <li><b>Weld it:</b> your new word must share a letter with the last word you forged. That shared letter scores <b>×3</b> and raises your combo.</li>
+        <li><b>Chain welds</b> in a row to multiply the score — ×1.5, ×2, ×2.5… A weld on <b>J, Q, X or Z</b> is a <b>MASTER WELD</b> worth +15.</li>
+        <li><b>No shared letter?</b> The word still scores, but the chain breaks and the combo resets.</li>
+        <li><b>Clear the round target</b> before the forge heat runs out. Five rounds — the target grows every round.</li>
+      </ol>
+      <p class="controls"><b>Controls:</b> click tiles &amp; buttons · type letters, <b>Enter</b> forge, <b>Backspace</b> take a letter back, <b>Esc</b> clear (or pause when the word is empty), <b>?</b> how to play</p>
+      <button id="btn-close-howto" class="big-btn">BACK TO THE FORGE</button>
+    </div>
+  </section>
+
+  <!-- Pause overlay. -->
+  <section id="overlay-paused" class="overlay" hidden>
+    <div class="panel">
+      <h2>PAUSED</h2>
+      <p>The forge waits. The heat does not cool while you rest.</p>
+      <button id="btn-resume" class="big-btn">RESUME</button>
+    </div>
+  </section>
+
+  <!-- Round summary. -->
+  <section id="overlay-round" class="overlay" hidden>
+    <div class="panel">
+      <h2 id="round-title">ROUND 1 COMPLETE</h2>
+      <p id="round-line" class="big-line"></p>
+      <div class="summary">
+        <div><span class="label">ROUND SCORE</span><span id="round-score" class="value"></span></div>
+        <div><span class="label">TARGET</span><span id="round-target" class="value"></span></div>
+        <div><span class="label">WORDS FORGED</span><span id="round-words" class="value"></span></div>
+        <div><span class="label">BEST CHAIN</span><span id="round-chain" class="value"></span></div>
+        <div><span class="label">TOTAL</span><span id="round-total" class="value"></span></div>
+      </div>
+      <button id="btn-next-round" class="big-btn">NEXT ROUND</button>
+    </div>
+  </section>
+
+  <!-- Final screen. -->
+  <section id="overlay-final" class="overlay" hidden>
+    <div class="panel">
+      <h2>THE FORGE COOLS</h2>
+      <p id="final-grade" class="grade"></p>
+      <p id="final-line" class="big-line"></p>
+      <div class="summary">
+        <div><span class="label">TOTAL SCORE</span><span id="final-score" class="value"></span></div>
+        <div><span class="label">ROUNDS CLEARED</span><span id="final-cleared" class="value"></span></div>
+        <div><span class="label">WORDS FORGED</span><span id="final-words" class="value"></span></div>
+        <div><span class="label">BEST WORD</span><span id="final-best-word" class="value"></span></div>
+        <div><span class="label">BEST TOTAL</span><span id="final-best" class="value"></span></div>
+      </div>
+      <button id="btn-again" class="big-btn">FORGE AGAIN (R)</button>
+    </div>
+  </section>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
